@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Lun - Day 1 Complete Guide</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0a0a;
+    color: #e0e0e0;
+    min-height: 100vh;
+  }
+  .header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    padding: 32px 24px 20px;
+    text-align: center;
+    border-bottom: 2px solid #e94560;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header h1 { font-size: 26px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .header p { color: #a0a0b0; font-size: 13px; margin-bottom: 14px; }
+  .nav {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #a0a0b0;
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: rgba(233, 69, 96, 0.15);
+    border-color: #e94560;
+    color: #fff;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  /* Rest/Pause Info */
+  .method-card {
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    border: 1px solid #2a2a4a;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 28px;
+  }
+  .method-card h3 { color: #e94560; margin-bottom: 10px; font-size: 15px; }
+  .method-card p { font-size: 13px; color: #a0a0b0; line-height: 1.7; }
+  .method-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .method-step {
+    background: rgba(233, 69, 96, 0.08);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+    color: #c0c0d0;
+  }
+  .method-step .num { font-size: 20px; font-weight: 700; color: #e94560; }
+
+  /* Section */
+  .section { margin-bottom: 32px; display: none; }
+  .section.visible { display: block; }
+  .section-title {
+    color: #888;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+    padding-left: 4px;
+  }
+
+  /* Exercise cards */
+  .exercise-list { display: flex; flex-direction: column; gap: 10px; }
+  .exercise-btn {
+    background: #1a1a2e;
+    border: 1px solid #2a2a4a;
+    border-radius: 12px;
+    padding: 16px 20px;
+    color: #e0e0e0;
+    font-size: 15px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .exercise-btn:hover {
+    background: #1f1f3a;
+    border-color: #e94560;
+    transform: translateX(4px);
+  }
+  .exercise-btn.active {
+    background: #1f1f3a;
+    border-color: #e94560;
+    box-shadow: 0 0 20px rgba(233, 69, 96, 0.12);
+  }
+  .exercise-btn .name { font-weight: 600; }
+  .exercise-btn .meta {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .exercise-btn .target {
+    font-size: 11px; color: #e94560;
+    background: rgba(233, 69, 96, 0.1);
+    padding: 4px 10px; border-radius: 20px; white-space: nowrap;
+  }
+  .exercise-btn .arrow {
+    color: #555; font-size: 18px; transition: transform 0.2s;
+  }
+  .exercise-btn.active .arrow { transform: rotate(90deg); color: #e94560; }
+
+  /* Detail panel */
+  .detail-panel {
+    display: none;
+    background: #111122;
+    border: 1px solid #2a2a4a;
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+    margin-top: -6px;
+    margin-bottom: 10px;
+    animation: slideDown 0.3s ease;
+  }
+  .detail-panel.show { display: block; }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .video-section {
+    position: relative; width: 100%; padding-top: 56.25%; background: #000;
+  }
+  .video-section iframe {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;
+  }
+  .instructions { padding: 24px; }
+  .instructions h3 {
+    color: #e94560; font-size: 15px; margin-bottom: 16px;
+  }
+  .step {
+    display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start;
+  }
+  .step-num {
+    background: #e94560; color: #fff; width: 26px; height: 26px;
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 700;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-text { font-size: 14px; line-height: 1.65; color: #c0c0d0; }
+  .step-text strong { color: #fff; }
+
+  .tips {
+    background: rgba(233, 69, 96, 0.08);
+    border-left: 3px solid #e94560;
+    padding: 16px; margin-top: 16px; border-radius: 0 8px 8px 0;
+  }
+  .tips h4 {
+    color: #e94560; font-size: 12px; margin-bottom: 8px;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .tips ul { list-style: none; padding: 0; }
+  .tips li {
+    font-size: 13px; color: #a0a0b0; padding: 4px 0 4px 18px; position: relative;
+  }
+  .tips li::before {
+    content: "⚠"; position: absolute; left: 0; font-size: 10px;
+  }
+
+  /* Sets info */
+  .sets-info {
+    background: rgba(100, 200, 255, 0.06);
+    border: 1px solid rgba(100, 200, 255, 0.15);
+    border-radius: 8px;
+    padding: 14px; margin-top: 16px;
+    font-size: 13px; color: #8ac4ea;
+  }
+  .sets-info strong { color: #a0d8f0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Gym Lun — Day 1 Guide</h1>
+  <p>Tap any exercise to see video demo + beginner instructions</p>
+  <div class="nav">
+    <button class="nav-btn active" data-section="chest">Chest</button>
+    <button class="nav-btn" data-section="calves">Calves</button>
+    <button class="nav-btn" data-section="abs">Abs</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="method-card">
+    <h3>Training Method: Rest/Pause</h3>
+    <p>This program uses the Rest/Pause method for chest exercises. Here's the structure for each set:</p>
+    <div class="method-steps">
+      <div class="method-step"><div class="num">15-17</div>Max reps</div>
+      <div class="method-step"><div class="num">20s</div>Rest</div>
+      <div class="method-step"><div class="num">5-8</div>Max reps, perfect form</div>
+      <div class="method-step"><div class="num">2 min</div>Recovery break</div>
+    </div>
+  </div>
+
+  <!-- Sections rendered by JS -->
+  <div id="app"></div>
+</div>
+
+<script>
+const data = {
+  chest: {
+    label: "Chest Exercises",
+    exercises: [
+      {
+        name: "30° Incline Dumbbell Press",
+        target: "Mid to Upper Chest",
+        youtube: "https://www.youtube-nocookie.com/embed/8iPEnn-ltC8",
+        steps: [
+          "Set an adjustable bench to roughly <strong>30 degrees</strong> — just one or two notches up from flat.",
+          "Sit down with a dumbbell in each hand resting on your thighs. <strong>Kick them up one at a time</strong> as you lean back onto the bench.",
+          "Hold the dumbbells at chest level, palms facing forward. Keep your elbows at about <strong>45 degrees</strong> from your body — not flared straight out.",
+          "Press the dumbbells up in a slight arc, bringing them <strong>closer together at the top</strong>. Squeeze your chest hard at the top.",
+          "Lower slowly (2-3 seconds down) until your upper arms are roughly <strong>parallel to the floor</strong>, then press back up."
+        ],
+        tips: [
+          "Don't arch your lower back — keep your core tight and feet flat on the floor",
+          "If your shoulders feel pain, bring your elbows slightly closer to your body",
+          "Start light to learn the movement — ego lifting leads to injury"
+        ]
+      },
+      {
+        name: "45° Incline Dumbbell Press",
+        target: "Upper Chest & Collarbone",
+        youtube: "https://www.youtube-nocookie.com/embed/8iPEnn-ltC8",
+        steps: [
+          "Set the bench to <strong>45 degrees</strong> — noticeably more upright than the previous exercise.",
+          "Same setup: dumbbells on thighs, <strong>kick up one at a time</strong>, lean back with control.",
+          "Start with dumbbells at shoulder height, palms facing forward, elbows at <strong>roughly 45-60 degrees</strong> from your torso.",
+          "Press up and slightly inward. You should feel this <strong>high on your chest near the collarbone</strong> — that's the target.",
+          "Lower with control until you feel a <strong>good stretch</strong> across the upper chest, then drive back up."
+        ],
+        tips: [
+          "Use lighter weight than the 30° version — the steeper angle makes it harder",
+          "Don't let it become a shoulder press — focus on chest squeeze",
+          "Pin your shoulder blades together and into the bench throughout"
+        ]
+      },
+      {
+        name: "Flat Smith Press",
+        target: "Overall Chest Thickness",
+        youtube: "https://www.youtube-nocookie.com/embed/OEzxVMpEUSQ",
+        steps: [
+          "Place a flat bench inside the Smith machine so the bar lines up over your <strong>mid-chest</strong> (roughly nipple line).",
+          "Lie down, grab the bar <strong>slightly wider than shoulder-width</strong>. Rotate the bar to unhook it from the rack.",
+          "Lower the bar slowly to your chest. Keep elbows at about <strong>45 degrees</strong> — not flared straight out to the sides.",
+          "Touch your chest lightly (<strong>don't bounce</strong>), then press up with controlled force. Focus on squeezing the chest.",
+          "Lock out smoothly at the top, pause briefly, then repeat."
+        ],
+        tips: [
+          "Position the bench carefully — the fixed bar path needs to feel natural on your chest",
+          "Grip, depth, and constant tension are the keys to this exercise",
+          "Don't slam your elbows to lockout — smooth and controlled at the top"
+        ]
+      },
+      {
+        name: "15° Fly (not too wide)",
+        target: "Inner Chest",
+        youtube: "https://www.youtube-nocookie.com/embed/eozdVDA78K0",
+        steps: [
+          "Set the bench to a very slight incline — about <strong>15 degrees</strong>, barely tilted up.",
+          "Hold a dumbbell in each hand above your chest, arms <strong>slightly bent</strong>, palms facing each other.",
+          "Open your arms out to the sides in a wide arc. <strong>Don't go too wide</strong> — stop when you feel a stretch, roughly when elbows are level with your torso.",
+          "Reverse the movement, imagining you're <strong>hugging a large tree</strong>. Bring the dumbbells back together above your chest.",
+          "Squeeze hard at the top, focusing on the <strong>inner chest contraction</strong>. Maintain tension throughout — no resting at any point."
+        ],
+        tips: [
+          "Keep a slight bend in your elbows at all times — never go fully straight",
+          "Use much lighter weight than pressing exercises — this is isolation work",
+          "Tension must be maintained throughout — no locking elbows, no resting points"
+        ]
+      },
+      {
+        name: "High Cable Flys (pressing downward)",
+        target: "Side & Lower Pecs",
+        youtube: "https://www.youtube-nocookie.com/embed/Iwe6AmxVf7o",
+        steps: [
+          "Set both cable pulleys to the <strong>highest position</strong>. Attach single D-grip handles to each side.",
+          "Stand in the center, grab both handles, and <strong>step forward</strong> with one foot for balance. Lean slightly forward.",
+          "With a slight bend in your elbows, bring your hands <strong>down and together</strong> in front of your lower chest/stomach area.",
+          "Squeeze at the bottom. Think about <strong>pressing downward</strong>, not just squeezing inward.",
+          "Let your arms come back up slowly until you feel a stretch in your chest. <strong>Slow reversal</strong> — no jerky movements."
+        ],
+        tips: [
+          "No explosive movement — this is all about controlled tension and slow reversal",
+          "Don't lean too far forward or it becomes a shoulder exercise",
+          "Keep your core tight and body stable — only your arms should move"
+        ]
+      },
+      {
+        name: "Weighted Dips",
+        target: "Lower Chest & Overall Mass",
+        youtube: "https://www.youtube-nocookie.com/embed/2z8JmcrW-As",
+        steps: [
+          "Grip the parallel dip bars and lift yourself to the starting position — <strong>arms straight, body supported</strong>.",
+          "Lean your torso <strong>slightly forward</strong> (about 15-20°). This shifts emphasis from triceps to chest.",
+          "Lower yourself by bending your elbows. Go down until upper arms are roughly <strong>parallel to the floor</strong> — don't go deeper as a beginner.",
+          "Press back up with control. <strong>Don't lock your elbows</strong> at the top and don't rest at the bottom.",
+          "Start with just <strong>bodyweight</strong>. Once that's comfortable, add weight using a dip belt — even 2.5 kg makes a big difference."
+        ],
+        tips: [
+          "This puts serious pressure on the shoulder joint — skip if you have shoulder issues",
+          "Never jerk your way up — smooth, controlled reps only",
+          "Don't swing your legs for momentum — keep it strict"
+        ],
+        setsInfo: "This exercise requires precision. Never lock your elbows at the top or rest at the bottom. Jerking your way up only fools you into thinking you're stronger than you are."
+      }
+    ]
+  },
+  calves: {
+    label: "Calf Exercises",
+    description: "All calf work uses the <strong>horizontal leg press machine</strong> with three foot-position variations. Constant tension and slow isolation movements are key.",
+    exercises: [
+      {
+        name: "Inner Calf Focus (pressure on big toe)",
+        target: "Inner Calf",
+        youtube: "https://www.youtube-nocookie.com/embed/wGMbtk_12ys",
+        steps: [
+          "Sit in the <strong>horizontal leg press machine</strong>. Place the balls of your feet on the bottom edge of the platform, heels hanging off.",
+          "Position your feet so most of the pressure is on your <strong>big toe side</strong>. This targets the inner head of the calf.",
+          "Perform <strong>10 reps with your left foot</strong> only — push through the big toe, full extension, slow return.",
+          "Switch to <strong>10 reps with your right foot</strong>.",
+          "Rest for <strong>10 seconds</strong>, then do <strong>10-12 reps with both feet</strong> together, still focusing on the big toe side."
+        ],
+        tips: [
+          "Keep the movement slow — no bouncing at the bottom",
+          "Full range of motion: stretch all the way down, push all the way up",
+          "If you feel it in your arch instead of your calf, adjust foot placement"
+        ],
+        setsInfo: "Single leg: 10 left → 10 right → 10s rest → Both feet: 10-12 reps"
+      },
+      {
+        name: "Outer Calf Focus (pressure on little toes)",
+        target: "Outer Calf",
+        youtube: "https://www.youtube-nocookie.com/embed/wGMbtk_12ys",
+        steps: [
+          "Same position in the <strong>horizontal leg press</strong>, balls of feet on the platform edge.",
+          "This time shift pressure to the <strong>little toe / outside edge</strong> of your foot. This targets the outer calf.",
+          "Same structure: <strong>10 reps left → 10 reps right → 10s rest → 10-12 reps both feet</strong>.",
+          "Focus on <strong>pushing through the pinky toe side</strong> throughout each rep.",
+          "Keep the tempo slow and controlled — squeeze at the top of each rep."
+        ],
+        tips: [
+          "Don't let your feet roll inward — maintain outside pressure throughout",
+          "Same slow tempo as the inner calf variation",
+          "If your feet cramp, take a short break and stretch them"
+        ],
+        setsInfo: "Single leg: 10 left → 10 right → 10s rest → Both feet: 10-12 reps"
+      },
+      {
+        name: "Full Calf Activation (neutral foot)",
+        target: "Complete Calf",
+        youtube: "https://www.youtube-nocookie.com/embed/wGMbtk_12ys",
+        steps: [
+          "Same leg press position. Feet neutral — <strong>even pressure across all toes</strong>.",
+          "Perform <strong>10 reps with each leg individually</strong> (left, then right).",
+          "Then with <strong>both feet together</strong>: push up and <strong>hold at the top for 5 full seconds</strong>. Squeeze hard.",
+          "After the hold, perform <strong>10 more reps</strong> without the hold — controlled pace.",
+          "Focus on <strong>constant tension</strong> — never fully relax at the bottom of the movement."
+        ],
+        tips: [
+          "The 5-second hold is the hardest part — don't cut it short",
+          "Keep your knees slightly bent, never fully locked out",
+          "Slow isolation is the goal — no fast bouncing reps"
+        ],
+        setsInfo: "Single leg: 10 each side → Both feet: hold 5s at top → 10 reps"
+      }
+    ]
+  },
+  abs: {
+    label: "Ab Exercises",
+    description: "Focus on <strong>tension, tension, tension</strong>. Once you lose tension, the exercise loses its effectiveness. Finger placement and controlled movement are key.",
+    exercises: [
+      {
+        name: "Bosu Sit-Ups",
+        target: "Upper Abs & Core",
+        youtube: "https://www.youtube-nocookie.com/embed/nYr1Z2XP_ww",
+        steps: [
+          "Place a <strong>Bosu ball</strong> (the half-ball) dome-side up on the floor. Sit on it so the curve of the ball supports your <strong>lower back</strong>.",
+          "Plant your feet flat on the floor, about hip-width apart. Knees bent at 90 degrees.",
+          "Place your <strong>fingers lightly on your abs</strong> — this helps you feel and activate the correct muscles. (A video on proper finger placement is coming from the trainer.)",
+          "Lean back over the Bosu until you feel a deep <strong>stretch in your abs</strong>.",
+          "Crunch up by <strong>curling your torso forward</strong>, squeezing your abs hard at the top. Lower slowly back to the stretched position."
+        ],
+        tips: [
+          "Don't pull on your neck — your hands monitor your abs, they don't assist the movement",
+          "The Bosu adds instability, which forces your core to work harder for balance",
+          "Go slow — fast reps with momentum defeat the purpose"
+        ]
+      },
+      {
+        name: "Alternating Sit-Ups",
+        target: "Obliques & Both Sides of Core",
+        youtube: "https://www.youtube-nocookie.com/embed/1HFHCP0j9FI",
+        steps: [
+          "Lie on your back on a mat. Knees bent, feet flat on the floor.",
+          "Perform a sit-up but as you come up, <strong>rotate your torso to the right</strong> — bring your left elbow toward your right knee.",
+          "Lower back down with control.",
+          "On the next rep, <strong>rotate to the left</strong> — right elbow toward left knee.",
+          "Continue <strong>alternating sides</strong> each rep. This works both sides of your core evenly."
+        ],
+        tips: [
+          "Don't just twist your shoulders — rotate your entire torso from the core",
+          "Keep your feet planted — don't let them lift off the floor",
+          "If your hip flexors burn more than your abs, slow down and focus on the crunch"
+        ]
+      },
+      {
+        name: "Leg Raises with 2-4 kg Dumbbell Between Feet",
+        target: "Lower Abs",
+        youtube: "https://www.youtube-nocookie.com/embed/JB2oyawG9KI",
+        steps: [
+          "Lie flat on your back on a bench or the floor. Grip something behind your head for stability (bench edge or a heavy object).",
+          "Place a <strong>2-4 kg dumbbell between your feet</strong> — squeeze your feet together to hold it securely.",
+          "With legs <strong>mostly straight</strong> (slight bend in knees is fine), raise your legs up until they point at the ceiling.",
+          "Lower your legs back down <strong>slowly and with full control</strong> — this is where the magic happens. Stop just before your feet touch the ground.",
+          "The key is <strong>tension, tension, tension</strong>. Once you lose tension, the exercise loses its effectiveness."
+        ],
+        tips: [
+          "Don't let your lower back arch off the surface — press it down into the bench/floor",
+          "If the dumbbell feels unstable, start with no weight until you master the form",
+          "Lower your legs as slowly as you can — the slower the harder"
+        ]
+      }
+    ]
+  }
+};
+
+let activeSection = 'chest';
+let openExercise = {};
+
+function renderNav() {
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.section === activeSection);
+    btn.onclick = () => {
+      activeSection = btn.dataset.section;
+      openExercise = {};
+      renderNav();
+      renderApp();
+    };
+  });
+}
+
+function renderApp() {
+  const app = document.getElementById('app');
+  let html = '';
+
+  Object.keys(data).forEach(key => {
+    const section = data[key];
+    const visible = key === activeSection;
+    html += `<div class="section ${visible ? 'visible' : ''}" id="section-${key}">`;
+    html += `<div class="section-title">${section.label}</div>`;
+    if (section.description) {
+      html += `<div style="font-size:13px;color:#a0a0b0;margin:-6px 0 16px 4px;line-height:1.6">${section.description}</div>`;
+    }
+    html += `<div class="exercise-list">`;
+
+    section.exercises.forEach((ex, i) => {
+      const id = `${key}-${i}`;
+      const isOpen = openExercise[key] === i;
+
+      html += `
+        <button class="exercise-btn ${isOpen ? 'active' : ''}" onclick="toggleExercise('${key}', ${i})">
+          <div class="name">${ex.name}</div>
+          <div class="meta">
+            <span class="target">${ex.target}</span>
+            <span class="arrow">›</span>
+          </div>
+        </button>
+      `;
+
+      if (isOpen) {
+        html += `<div class="detail-panel show">`;
+        html += `<div class="video-section">
+          <iframe src="${ex.youtube}?rel=0&modestbranding=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+        </div>`;
+        html += `<div class="instructions">`;
+        html += `<h3>How to Perform (Beginner Guide)</h3>`;
+        ex.steps.forEach((s, j) => {
+          html += `<div class="step"><div class="step-num">${j+1}</div><div class="step-text">${s}</div></div>`;
+        });
+        if (ex.setsInfo) {
+          html += `<div class="sets-info"><strong>Rep Structure:</strong> ${ex.setsInfo}</div>`;
+        }
+        html += `<div class="tips"><h4>Common Mistakes to Avoid</h4><ul>`;
+        ex.tips.forEach(t => { html += `<li>${t}</li>`; });
+        html += `</ul></div></div></div>`;
+      }
+    });
+
+    html += `</div></div>`;
+  });
+
+  app.innerHTML = html;
+}
+
+function toggleExercise(section, index) {
+  if (openExercise[section] === index) {
+    delete openExercise[section];
+  } else {
+    openExercise[section] = index;
+  }
+  renderApp();
+}
+
+renderNav();
+renderApp();
+</script>
+</body>
+</html>
